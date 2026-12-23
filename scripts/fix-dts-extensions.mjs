@@ -38,7 +38,8 @@ function moduleSpecifiers(file, source) {
 export function fixSpecifier(file, spec) {
   if (/\.(?:js|mjs|cjs|json|css)$/.test(spec)) return spec;
   const target = resolve(dirname(file), spec);
-  if (existsSync(`${target}.d.ts`)) return `${spec}.js`;
+  // resolve() drops a trailing slash, which always names a directory.
+  if (!spec.endsWith("/") && existsSync(`${target}.d.ts`)) return `${spec}.js`;
   if (existsSync(join(target, "index.d.ts"))) {
     return `${spec.replace(/\/$/, "")}/index.js`;
   }

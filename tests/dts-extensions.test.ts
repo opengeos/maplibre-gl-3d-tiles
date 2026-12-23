@@ -119,6 +119,17 @@ describe("fix-dts-extensions", () => {
     expect(result).toEqual({ changed: 1, unresolved: 0 });
   });
 
+  it("resolves a trailing slash as a directory next to a file of that name", async () => {
+    const { fixDeclarations } = await import(/* @vite-ignore */ scriptUrl);
+    write("dir.d.ts", "export {};\n");
+    write("index.d.ts", "export * from './dir/';\nexport * from './dir';\n");
+    const result = fixDeclarations(dir);
+    expect(readFileSync(join(dir, "index.d.ts"), "utf8")).toBe(
+      "export * from './dir/index.js';\nexport * from './dir.js';\n",
+    );
+    expect(result).toEqual({ changed: 1, unresolved: 0 });
+  });
+
   it("warns about and counts unresolved relative specifiers", async () => {
     const { fixDeclarations, fixSpecifier } = await import(
       /* @vite-ignore */ scriptUrl
